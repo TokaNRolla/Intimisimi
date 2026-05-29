@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego: Exploración Íntima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-option {
+            transition: all 0.2s;
+        }
+        .btn-option:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.3);
+        }
+        .btn-option:active {
+            transform: scale(0.95);
+        }
+        /* Gamification Animations */
+        .pulse-click {
+            animation: pulseGlow 0.4s ease-out;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
+            70% { box-shadow: 0 0 20px 15px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+        /* Custom scrollbar for better look */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- App Container -->
+    <div id="app" class="max-w-2xl w-full bg-slate-800 rounded-2xl shadow-2xl overflow-hidden border border-slate-700">
+        
+        <!-- PANTALLA 1: PERFIL Y SALUD -->
+        <div id="screen-profile" class="p-5 sm:p-8 fade-in max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-pink-500 mb-2">🔥 Exploración Íntima</h1>
+            <p class="text-center text-slate-400 mb-8">Descubre tu plan ideal según tus gustos, libido, salud y estilo de vida.</p>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">1. ¿Con qué género te identificas?</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="setProfileVar('userGender', 'Mujer', 'btn-mujer', ['btn-hombre'])" id="btn-mujer" class="p-3 border border-slate-600 rounded-lg hover:bg-pink-600 hover:border-pink-600 transition-colors">Mujer</button>
+                        <button onclick="setProfileVar('userGender', 'Hombre', 'btn-hombre', ['btn-mujer'])" id="btn-hombre" class="p-3 border border-slate-600 rounded-lg hover:bg-blue-600 hover:border-blue-600 transition-colors">Hombre</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">2. ¿Qué estímulos o dinámicas te encienden más (física o mentalmente)?</label>
+                    <input type="text" id="inp-intereses" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-pink-500 outline-none" placeholder="Ej. Susurros al oído, que tomen el control, lo visual, mordidas...">
+                </div>
+
+                <div class="border-t border-slate-600 pt-6">
+                    <h3 class="text-xl font-bold text-slate-200 mb-4">Salud y Estilo de Vida</h3>
+                    
+                    <label class="block text-sm font-medium text-slate-300 mb-2">3. ¿Cómo describirías tu estado de salud actual?</label>
+                    <select id="sel-salud" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-4 focus:ring-2 focus:ring-pink-500 outline-none">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="Excelente">Excelente (Sin problemas crónicos)</option>
+                        <option value="Bueno">Bueno (Algunas molestias menores)</option>
+                        <option value="Regular">Regular (Problemas metabólicos, sobrepeso o cardiovasculares leves)</option>
+                        <option value="Malo">Malo (Enfermedades crónicas diagnosticadas)</option>
+                    </select>
+
+                    <label class="block text-sm font-medium text-slate-300 mb-2">4. ¿Cuántas horas trabajas al día (aprox)?</label>
+                    <input type="number" id="inp-trabajo" min="0" max="24" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-4 focus:ring-2 focus:ring-pink-500 outline-none" placeholder="Ej. 8">
+
+                    <label class="block text-sm font-medium text-slate-300 mb-2">5. ¿Cuántas horas pasas sentado al día?</label>
+                    <input type="number" id="inp-sentado" min="0" max="24" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-4 focus:ring-2 focus:ring-pink-500 outline-none" placeholder="Ej. 6">
+
+                    <label class="block text-sm font-medium text-slate-300 mb-2">6. ¿Cómo es tu nivel de estrés diario?</label>
+                    <select id="sel-estres" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-4 focus:ring-2 focus:ring-pink-500 outline-none">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="Bajo">Bajo (Me siento relajado casi siempre)</option>
+                        <option value="Medio">Medio (Tensión ocasional)</option>
+                        <option value="Alto">Alto (Ansiedad constante, insomnio, preocupación)</option>
+                    </select>
+
+                    <label class="block text-sm font-medium text-slate-300 mb-2">7. ¿Haces ejercicio? ¿Cuántas horas a la semana?</label>
+                    <select id="sel-ejercicio" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-4 focus:ring-2 focus:ring-pink-500 outline-none">
+                        <option value="">Selecciona una opción...</option>
+                        <option value="0">No hago ejercicio (0 horas)</option>
+                        <option value="1-2">Poco (1 a 2 horas)</option>
+                        <option value="3-5">Regular (3 a 5 horas)</option>
+                        <option value="6+">Mucho (Más de 6 horas)</option>
+                    </select>
+
+                    <label class="block text-sm font-medium text-slate-300 mb-2">8. Escribe brevemente si tienes algún tabú o límite estricto (ej. "Nada de dolor", "No fluidos"):</label>
+                    <input type="text" id="inp-tabus" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-4 focus:ring-2 focus:ring-pink-500 outline-none" placeholder="Opcional: Mis límites son...">
+                </div>
+
+                <div class="border-t border-slate-600 pt-6">
+                    <h3 class="text-xl font-bold text-slate-200 mb-4">Configuración del Juego</h3>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">¿Qué tan profundo quieres que sea tu análisis?</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <button onclick="setProfileVar('gameLength', 20, 'btn-len-20', ['btn-len-50', 'btn-len-70'])" id="btn-len-20" class="p-3 border border-slate-600 rounded-lg hover:bg-emerald-600 hover:border-emerald-600 transition-colors">Exploración Rápida</button>
+                        <button onclick="setProfileVar('gameLength', 50, 'btn-len-50', ['btn-len-20', 'btn-len-70'])" id="btn-len-50" class="p-3 border border-slate-600 rounded-lg hover:bg-emerald-600 hover:border-emerald-600 transition-colors">Análisis Medio</button>
+                        <button onclick="setProfileVar('gameLength', 70, 'btn-len-70', ['btn-len-20', 'btn-len-50'])" id="btn-len-70" class="p-3 border border-slate-600 rounded-lg hover:bg-emerald-600 hover:border-emerald-600 transition-colors">Inmersión Completa</button>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="w-full mt-4 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold py-4 rounded-xl hover:from-pink-600 hover:to-purple-700 transition-all transform hover:scale-105">
+                    Comenzar el Juego
+                </button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: JUEGO -->
+        <div id="screen-game" class="p-5 sm:p-8 hidden fade-in max-h-[90vh] overflow-y-auto custom-scrollbar transition-colors duration-1000">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-bold text-pink-400" id="question-counter">Pregunta 1</span>
+                <span class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-slate-900 text-yellow-400 border border-yellow-500/50" id="level-badge">NIVEL 1: CURIOSIDAD</span>
+            </div>
+            <div class="w-full bg-slate-900 rounded-full h-2.5 mb-6 shadow-inner border border-slate-700">
+                <div id="progress-bar" class="bg-gradient-to-r from-pink-500 via-red-500 to-purple-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-center mb-8 text-white drop-shadow-md">¿Qué prefieres?</h2>
+
+            <div class="space-y-3 sm:space-y-4">
+                <button onclick="answerQuestion('A', this)" id="opt-a" class="btn-option w-full p-4 sm:p-6 bg-slate-700/80 border border-slate-600 rounded-xl text-base sm:text-lg text-left hover:bg-slate-600 text-white shadow-lg backdrop-blur-sm">
+                    Opción A
+                </button>
+                <div class="text-center text-slate-400 font-bold italic text-sm">O</div>
+                <button onclick="answerQuestion('B', this)" id="opt-b" class="btn-option w-full p-4 sm:p-6 bg-slate-700/80 border border-slate-600 rounded-xl text-base sm:text-lg text-left hover:bg-slate-600 text-white shadow-lg backdrop-blur-sm">
+                    Opción B
+                </button>
+                <div class="text-center text-slate-400 font-bold italic text-sm">O</div>
+                <button onclick="answerQuestion('Ambas', this)" id="opt-both" class="btn-option w-full p-4 bg-slate-800/80 border border-purple-500 rounded-xl text-md text-center text-purple-300 hover:bg-purple-900 transition-colors shadow-lg">
+                    🔥 ¡Ambas me encantan!
+                </button>
+                <button onclick="answerQuestion('Ninguna', this)" id="opt-none" class="btn-option w-full p-3 mt-4 bg-slate-900 border border-slate-800 rounded-xl text-sm text-center text-slate-500 hover:bg-slate-800 hover:text-slate-300 transition-colors">
+                    🛑 Ninguna / Fuera de mis límites
+                </button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: CONSEJO INTERMEDIO -->
+        <div id="screen-tip" class="p-5 sm:p-8 hidden fade-in text-center max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="text-5xl mb-4">💡</div>
+            <h2 class="text-2xl font-bold text-purple-400 mb-4">Análisis en Proceso...</h2>
+            <p id="tip-text" class="text-base sm:text-lg text-slate-300 mb-8 leading-relaxed"></p>
+            <button onclick="nextQuestion()" class="px-8 bg-purple-600 text-white font-bold py-3 rounded-full hover:bg-purple-700 transition-colors">
+                Continuar explorando
+            </button>
+        </div>
+
+        <!-- PANTALLA 4: RESULTADOS Y PLAN COMPLETO -->
+        <div id="screen-results" class="p-5 sm:p-8 hidden fade-in max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h2 class="text-3xl sm:text-4xl font-black text-center text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-red-500 mb-2 drop-shadow-lg">Tu Plan Íntimo Maestro</h2>
+            <p class="text-center text-slate-400 mb-6">Basado en un análisis profundo de <span id="res-total-q" class="text-white font-bold"></span> respuestas.</p>
+            
+            <div class="space-y-6">
+                
+                <!-- Alerta Médica -->
+                <div class="bg-red-900/30 border border-red-500 p-4 rounded-xl text-sm text-red-200 shadow-inner">
+                    ⚠️ <strong>AVISO MÉDICO:</strong> La información sobre suplementación y salud vascular tiene fines educativos. <strong>DEBE ESTAR SUPERVISADO POR UN EXPERTO EN LA SALUD</strong>. En prácticas BDSM, aplica siempre el principio SSC (Seguro, Sensato y Consensuado).
+                </div>
+
+                <!-- Perfil Psicológico/Erótico -->
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-600 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-pink-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <h3 class="text-2xl font-bold text-pink-400 mb-4 flex items-center gap-2">
+                        <span>👤</span> Radiografía de tu Deseo
+                    </h3>
+                    
+                    <!-- Barras de Inclinación -->
+                    <div class="mb-6 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+                                <span>INCLINACIÓN DOMINANTE</span>
+                                <span id="res-dom-pct">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-3">
+                                <div id="bar-dom" class="bg-red-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+                                <span>INCLINACIÓN SUMISA</span>
+                                <span id="res-sub-pct">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-3">
+                                <div id="bar-sub" class="bg-purple-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-300 mb-4 leading-relaxed" id="res-profile-summary"></p>
+                    
+                    <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700/50">
+                        <h4 class="font-bold text-slate-200 mb-3 uppercase tracking-wider text-sm border-b border-slate-700 pb-2">Tus Top 3 Parafilias / Intereses:</h4>
+                        <ul class="space-y-3" id="res-filias"></ul>
+                    </div>
+                </div>
+
+                <!-- Sección: Dinámicas BDSM y Prácticas Sugeridas -->
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-600 shadow-xl">
+                    <h3 class="text-2xl font-bold text-purple-400 mb-4 flex items-center gap-2">
+                        <span>🎭</span> Prácticas y Dinámicas Sugeridas
+                    </h3>
+                    <div class="text-sm text-slate-400 mb-4 border-l-4 border-purple-500 pl-3 space-y-2">
+                        <p><strong>Lo que te enciende inicialmente:</strong> <span id="res-intereses" class="text-white"></span></p>
+                        <p><strong>Tus límites estrictos:</strong> <span id="res-tabus" class="text-white"></span></p>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-lg font-bold text-pink-300 mb-2 border-b border-slate-700 pb-1">🔥 En Pareja (Interacción Directa)</h4>
+                            <ul class="list-none space-y-3 text-slate-300" id="plan-bdsm-pareja"></ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-bold text-blue-300 mb-2 border-b border-slate-700 pb-1">🧘‍♀️ Autoexploración y Masturbación (Solo Play)</h4>
+                            <ul class="list-none space-y-3 text-slate-300" id="plan-bdsm-solo"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección: Salud y Estilo de Vida -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-5 rounded-xl border border-slate-600 shadow-xl">
+                        <h3 class="text-xl font-bold text-blue-400 mb-3">🩺 Bio-Hacking Sexual</h3>
+                        <p class="text-sm text-slate-400 mb-3" id="res-lifestyle-impact"></p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-300 text-sm" id="plan-habits"></ul>
+                    </div>
+
+                    <!-- Sección: Nutrición y Libido -->
+                    <div class="bg-slate-800 p-5 rounded-xl border border-slate-600 shadow-xl">
+                        <h3 class="text-xl font-bold text-green-400 mb-3">🍏 Combustible de Libido</h3>
+                        <ul class="list-disc list-inside space-y-2 text-slate-300 text-sm" id="plan-nutrition"></ul>
+                    </div>
+                </div>
+
+                <!-- NUEVAS SECCIONES DINÁMICAS (Se muestran en 60 y 100 preguntas) -->
+                <div id="seccion-rituales" class="hidden bg-slate-800 p-6 rounded-xl border border-slate-600 shadow-xl mt-6">
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
+                        <span>✨</span> Rituales de Conexión y Tantra (Desbloqueado)
+                    </h3>
+                    <p class="text-sm text-slate-400 mb-4 border-l-4 border-yellow-500 pl-3">Prácticas profundas recomendadas por superar el Nivel Medio.</p>
+                    <ul class="list-disc list-inside space-y-3 text-slate-300" id="plan-rituales"></ul>
+                </div>
+
+                <div id="seccion-juguetes" class="hidden bg-slate-800 p-6 rounded-xl border border-slate-600 shadow-xl mt-6">
+                    <h3 class="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                        <span>🧸</span> Arsenal BDSM Sugerido (Desbloqueo Máximo)
+                    </h3>
+                    <p class="text-sm text-slate-400 mb-4 border-l-4 border-emerald-500 pl-3">Herramientas físicas recomendadas específicamente basándonos en tus filias dominantes:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="plan-juguetes"></div>
+                </div>
+
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 mt-10">
+                <button onclick="downloadResults()" class="w-full sm:w-1/2 bg-gradient-to-r from-pink-600 to-red-600 text-white font-black py-4 rounded-xl hover:from-pink-500 hover:to-red-500 transition-all shadow-lg flex justify-center items-center gap-2 transform hover:-translate-y-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Descargar Plan (TXT)
+                </button>
+                <button onclick="location.reload()" class="w-full sm:w-1/2 bg-slate-700 text-slate-300 font-bold py-4 rounded-xl hover:bg-slate-600 transition-all border border-slate-600">
+                    Volver a evaluar
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ESTADO GLOBAL Y VARIABLES
+        let profile = {
+            gameLength: 0, healthStatus: "",
+            workHours: 0, sitHours: 0, stressLevel: "", exerciseLevel: "", taboos: "", interests: ""
+        };
+
+        let currentQuestion = 0;
+        let usedTips = new Set();
+        
+        // PERFIL ERÓTICO PROFUNDO (Múltiples métricas expandidas)
+        let analysis = {
+            dom: 0, sub: 0, 
+            sensorial: 0, impacto: 0, psicologico: 0, exhibicionismo: 0, voyeurismo: 0,
+            bondage: 0, dolor: 0, respiracion: 0, suave: 0, salvaje: 0, edge_control: 0,
+            roleplay: 0, humillacion: 0, anal_play: 0, fluidos: 0, petplay: 0, temperatura: 0, medical: 0
+        };
+        
+        // RASTREADOR DE MÁXIMOS POSIBLES (Para calcular el % de afinidad real)
+        let maxAnalysis = { ...analysis };
+
+        function setProfileVar(key, value, btnId, otherBtnIds) {
+            profile[key] = value;
+            if(btnId && otherBtnIds) {
+                document.getElementById(btnId).classList.add('bg-opacity-100', 'border-opacity-100');
+                document.getElementById(btnId).style.backgroundColor = btnId.includes('len') ? '#059669' : '#2563eb';
+                
+                otherBtnIds.forEach(id => {
+                    document.getElementById(id).style.backgroundColor = 'transparent';
+                });
+            }
+        }
+
+        // BANCO DE PREGUNTAS MASIVO Y ESPECÍFICO (100 Únicas reales con etiquetas extremas)
+        const allQuestions = [
+            { a: "Atar firmemente a tu pareja dejándola a tu merced", tagsA: ["dom", "bondage"], b: "Ser tú quien termine completamente inmovilizado/a sin poder defenderte", tagsB: ["sub", "bondage"] },
+            { a: "Obligar a tu pareja a usar lencería específica todo el día sin que nadie lo sepa", tagsA: ["dom", "psicologico", "edge_control"], b: "Usar un collar discreto bajo tu ropa normal en la oficina", tagsB: ["sub", "psicologico", "exhibicionismo", "petplay"] },
+            { a: "Ser llamado por títulos de poder ('Amo/a', 'Señor/a') con devoción", tagsA: ["dom", "psicologico"], b: "Tener prohibido usar el nombre real de tu pareja", tagsB: ["sub", "psicologico"] },
+            { a: "Castigar faltas con humillación verbal e insultos eróticos (Degradation)", tagsA: ["dom", "psicologico", "humillacion"], b: "Disfrutar que te insulten mientras te usan", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Poner a tu pareja de rodillas en un rincón (Corner time) como castigo", tagsA: ["dom", "psicologico", "humillacion"], b: "Pasar 20 minutos arrodillado/a mirando la pared reflexionando sobre tu error", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Hacer de mueble humano (ej. servir como silla para el dominante)", tagsA: ["sub", "psicologico", "humillacion"], b: "Usar el cuerpo de tu sumiso/a como reposapiés o mesa humana", tagsB: ["dom", "psicologico", "humillacion"] },
+            { a: "Exigir adoración total hacia tus genitales sin permitir que te toquen", tagsA: ["dom", "psicologico", "edge_control"], b: "Veneración de pies (Foot fetish) o lamido de botas", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Redactar un contrato estricto de obediencia para tu pareja", tagsA: ["dom", "psicologico"], b: "Firmar un contrato cediendo el control de tu placer", tagsB: ["sub", "psicologico"] },
+            { a: "Ignorar a tu pareja a propósito para aumentar su desesperación", tagsA: ["dom", "psicologico"], b: "Rogar por atención mientras te ignoran fríamente", tagsB: ["sub", "psicologico"] },
+            { a: "Tantra suave: Respiración sincronizada y contacto visual ininterrumpido", tagsA: ["suave", "sensorial"], b: "Sexo crudo, arrancar la ropa y gruñir como animales", tagsB: ["salvaje", "impacto"] },
+            { a: "Explorar la temperatura con hielos recorriendo la espina dorsal", tagsA: ["sensorial", "suave", "temperatura"], b: "Marcar la piel temporalmente con una aguja Wartenberg", tagsB: ["sensorial", "dolor", "medical"] },
+            { a: "Un masaje prolongado de cuerpo completo con aceites calientes", tagsA: ["suave", "sensorial", "temperatura"], b: "Un forcejeo físico donde el sexo es el premio por ganar", tagsB: ["salvaje", "dom", "sub"] },
+            { a: "Pasar una pluma lentamente por zonas erógenas con los ojos vendados", tagsA: ["sensorial", "suave"], b: "Rasguños intensos en la espalda que dejen marcas", tagsB: ["salvaje", "dolor"] },
+            { a: "Besos lentos y profundos que duren horas sin llegar al coito", tagsA: ["suave", "edge_control"], b: "Sexo rápido, intenso y contra la pared", tagsB: ["salvaje", "impacto"] },
+            { a: "Susurrar fantasías al oído en completa oscuridad", tagsA: ["sensorial", "psicologico"], b: "Escuchar música a todo volumen mientras se mueven con fuerza", tagsB: ["salvaje", "sensorial"] },
+            { a: "Probar diferentes sabores (miel, chocolate) en el cuerpo del otro", tagsA: ["sensorial", "suave"], b: "Morder el cuello hasta dejar un chupetón visible", tagsB: ["salvaje", "impacto"] },
+            { a: "Un baño de burbujas compartido con velas aromáticas", tagsA: ["suave", "sensorial", "temperatura"], b: "Hacerlo en la ducha con agua fría o cambios bruscos de temperatura", tagsB: ["salvaje", "sensorial", "temperatura"] },
+            { a: "Recibir impactos secos y dolorosos (Flogger pesado/Caña)", tagsA: ["sub", "impacto", "dolor"], b: "Imponer dolor rítmico hasta ver marcas en la piel ajena", tagsB: ["dom", "impacto", "dolor"] },
+            { a: "Dejar gotear cera caliente de baja fusión sobre la piel desnuda", tagsA: ["sensorial", "dolor", "temperatura"], b: "Usar pinzas (clamps) en los pezones y tirar suavemente", tagsB: ["impacto", "dolor"] },
+            { a: "Dar nalgadas rítmicas con la mano abierta (Spanking tradicional)", tagsA: ["dom", "impacto"], b: "Recibir azotes con una paleta de madera (Paddle)", tagsB: ["sub", "impacto", "dolor"] },
+            { a: "Pegar con un crop de equitación en los muslos internos", tagsA: ["dom", "impacto"], b: "Recibir nalgadas con la suela de un zapato", tagsB: ["sub", "impacto", "psicologico", "humillacion"] },
+            { a: "Pegar palmadas fuertes en la cara durante el clímax (Face slapping)", tagsA: ["salvaje", "impacto", "dom"], b: "Recibir tirones de pelo violentos para doblar tu cuello hacia atrás", tagsB: ["salvaje", "sub"] },
+            { a: "Pegar los pechos o testículos a una superficie con cinta adhesiva", tagsA: ["bondage", "dolor"], b: "Usar pinzas de cocodrilo con peso colgado en zonas sensibles", tagsB: ["dolor", "impacto"] },
+            { a: "Probar electroestimulación (TENS) para causar espasmos incontrolables", tagsA: ["impacto", "sensorial", "medical"], b: "Uso de sondas uretrales o exploración interna profunda", tagsB: ["salvaje", "dolor", "medical"] },
+            { a: "Azotar a tu pareja mientras cuenta cada golpe en voz alta", tagsA: ["dom", "impacto", "psicologico"], b: "Recibir azotes y tener que dar las gracias por cada uno", tagsB: ["sub", "impacto", "psicologico", "humillacion"] },
+            { a: "Morder el labio de tu pareja hasta que sepa a sangre", tagsA: ["salvaje", "dolor", "fluidos"], b: "Arañar el pecho de tu pareja hasta dejarlo rojo", tagsB: ["salvaje", "impacto"] },
+            { a: "Practicar Shibari (arte japonés de cuerdas) enfocado en la estética", tagsA: ["bondage", "sensorial"], b: "Atadura tipo momia (restricción física total y pánico controlado)", tagsB: ["bondage", "psicologico", "sub"] },
+            { a: "Ponerle una venda en los ojos y tapones para privarlo del mundo", tagsA: ["dom", "sensorial", "bondage"], b: "Perder la vista y el oído, dependiendo 100% del tacto de tu amo/a", tagsB: ["sub", "sensorial", "bondage"] },
+            { a: "Usar esposas metálicas frías ancladas a la cama", tagsA: ["bondage", "salvaje"], b: "Usar cintas de seda suaves para atar las muñecas", tagsB: ["bondage", "suave"] },
+            { a: "Ser atado/a en una posición incómoda (stress position) por un tiempo", tagsA: ["sub", "bondage", "dolor"], b: "Obligar a tu pareja a mantener una postura difícil mediante ataduras", tagsB: ["dom", "bondage", "psicologico"] },
+            { a: "Usar una jaula o encierro pequeño (claustrofilia controlada)", tagsA: ["sub", "bondage", "psicologico"], b: "Encerrar a tu pareja y tener la única llave", tagsB: ["dom", "bondage", "psicologico"] },
+            { a: "Atar las piernas de tu pareja para mantenerla abierta y expuesta", tagsA: ["dom", "bondage", "exhibicionismo"], b: "Ser expuesto/a atado con las piernas separadas sin poder cerrarlas", tagsB: ["sub", "bondage", "exhibicionismo"] },
+            { a: "Controlar cuándo y cómo tu pareja tiene un orgasmo (Edging extremo)", tagsA: ["dom", "psicologico", "edge_control"], b: "Tener que suplicar verbalmente para que te permitan correrte", tagsB: ["sub", "psicologico", "edge_control", "humillacion"] },
+            { a: "Masturbación frente a un espejo elogiando tu propio cuerpo", tagsA: ["exhibicionismo", "suave"], b: "Negarte el orgasmo por días usando una jaula de castidad", tagsB: ["sub", "edge_control", "psicologico"] },
+            { a: "Imponer un 'Stop and Go' absoluto (frenar cualquier orgasmo en seco)", tagsA: ["dom", "edge_control"], b: "Sentir la desesperación de que te frenen a 1 segundo del clímax", tagsB: ["sub", "edge_control"] },
+            { a: "Arruinar el orgasmo de tu pareja (ruined orgasm) dejándola insatisfecha", tagsA: ["dom", "edge_control", "psicologico"], b: "Que te fuercen a tener un orgasmo flácido o arruinado", tagsB: ["sub", "edge_control", "psicologico"] },
+            { a: "Permitir el orgasmo solo si tu pareja completa un reto físico", tagsA: ["dom", "edge_control"], b: "Hacer ejercicio o tareas pesadas para 'ganarte' tu orgasmo", tagsB: ["sub", "edge_control"] },
+            { a: "Masajear genitales durante horas sin intención de llegar al clímax", tagsA: ["suave", "sensorial", "edge_control"], b: "Usar un vibrador a máxima potencia para orgasmos múltiples rápidos", tagsB: ["salvaje", "impacto", "edge_control"] },
+            { a: "Ver a tu pareja teniendo sexo con otra persona (Cuckold/Voyeur)", tagsA: ["sub", "voyeurismo", "psicologico", "humillacion"], b: "Grabar a tu pareja mientras obedece una orden humillante", tagsB: ["dom", "exhibicionismo", "psicologico"] },
+            { a: "Ordenar a tu pareja que te envíe un video masturbándose en el baño del trabajo", tagsA: ["dom", "exhibicionismo"], b: "Obedecer la orden de tocarte en un lugar con riesgo de ser descubierto", tagsB: ["sub", "exhibicionismo", "salvaje"] },
+            { a: "Tener relaciones en el balcón o patio de noche", tagsA: ["exhibicionismo", "salvaje"], b: "Ir a un club swinger solo a observar desde una esquina", tagsB: ["voyeurismo", "psicologico"] },
+            { a: "Grabar el audio de una sesión de azotes intensos", tagsA: ["exhibicionismo", "impacto"], b: "Mandar una foto explícita dejando que el dominante decida a quién enviarla", tagsB: ["sub", "exhibicionismo", "psicologico"] },
+            { a: "Dejar la puerta del hotel ligeramente abierta mientras tienen sexo", tagsA: ["exhibicionismo", "salvaje"], b: "Escuchar a los vecinos a través de la pared mientras te tocas", tagsB: ["voyeurismo", "sensorial"] },
+            { a: "Usar juguetes controlados por Bluetooth en público operados por tu pareja", tagsA: ["sub", "exhibicionismo", "edge_control"], b: "Controlar el vibrador de tu pareja mientras cenan en un restaurante", tagsB: ["dom", "exhibicionismo", "edge_control"] },
+            { a: "Vestir de manera extremadamente provocativa solo bajo un abrigo largo", tagsA: ["exhibicionismo", "sensorial"], b: "Elegir la ropa más reveladora para que tu pareja la use en la calle", tagsB: ["dom", "exhibicionismo", "humillacion"] },
+            { a: "Asfixia erótica ligera (Breath play/Ahorcamiento seguro)", tagsA: ["salvaje", "respiracion"], b: "Morder el cuello hasta casi dejar sangrar", tagsB: ["salvaje", "dolor"] },
+            { a: "Privación del sueño como forma de juego de poder", tagsA: ["dom", "psicologico"], b: "Juego de somnofilia (simular estar dormido/inconsciente)", tagsB: ["sub", "roleplay", "salvaje"] },
+            { a: "Forzar a tragar fluidos corporales", tagsA: ["dom", "salvaje", "fluidos"], b: "Rogar por recibir fluidos como si fueran un premio", tagsB: ["sub", "salvaje", "fluidos"] },
+            { a: "Lucha cuerpo a cuerpo (Wrestling erótico)", tagsA: ["salvaje", "dom", "sub"], b: "Inmovilizar a la pareja contra el piso usando solo tu peso corporal", tagsB: ["dom", "salvaje"] },
+            { a: "Cubrir el rostro de tu pareja con una prenda para que respire tu aroma", tagsA: ["dom", "respiracion", "sensorial"], b: "Tener la boca y nariz cubiertas por la mano de tu dominante", tagsB: ["sub", "respiracion"] },
+            { a: "Jugar a cazar: perseguir a tu pareja por la casa antes de atraparla", tagsA: ["salvaje", "dom", "petplay"], b: "Ser la 'presa' e intentar escapar sabiendo que te atraparán", tagsB: ["salvaje", "sub", "petplay"] },
+            { a: "Jugar roles de interrogatorio policial duro", tagsA: ["roleplay", "psicologico", "dom"], b: "Juego de rol de paciente indefenso y médico sádico", tagsB: ["roleplay", "sub", "medical", "psicologico"] },
+            { a: "Roleplay de 'Jefe exigente' y 'Secretaria/o'", tagsA: ["roleplay", "dom", "psicologico"], b: "Roleplay de 'Ladrón atrapado' pidiendo clemencia", tagsB: ["roleplay", "sub", "psicologico"] },
+            { a: "Fingir ser extraños en un bar y seducirse desde cero", tagsA: ["roleplay", "suave", "exhibicionismo"], b: "Intercambiar roles: el dominante habitual es forzado a ser sumiso", tagsB: ["roleplay", "dom", "sub"] },
+            { a: "Poner un tapón (gag) para silenciar gemidos", tagsA: ["dom", "bondage", "sensorial"], b: "Tener la boca llena y babear sin poder hablar", tagsB: ["sub", "bondage", "fluidos"] },
+            { a: "Hacer marcas de uñas recorriendo el pecho lentamente", tagsA: ["sensorial", "dolor"], b: "Usar un rodillo de púas (Wartenberg wheel) sobre los muslos", tagsB: ["sensorial", "dolor", "medical"] },
+            { a: "Vendar los ojos y dar a probar alimentos sin decir qué son", tagsA: ["sensorial", "dom"], b: "Estar a ciegas adivinando qué te están dando de comer", tagsB: ["sensorial", "sub"] },
+            { a: "Poner un collar de perro a tu pareja y llevarla de la correa", tagsA: ["dom", "psicologico", "exhibicionismo", "petplay"], b: "Gatear usando un collar y obedeciendo órdenes simples", tagsB: ["sub", "psicologico", "petplay"] },
+            { a: "Insultar el cuerpo de tu pareja para quebrantar su ego", tagsA: ["dom", "psicologico", "humillacion"], b: "Ser humillado por tus inseguridades para sentirte vulnerable", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Prohibir el contacto visual; tu pareja debe mirar al suelo", tagsA: ["dom", "psicologico"], b: "Tener que pedir permiso explícito para mirar a los ojos", tagsB: ["sub", "psicologico"] },
+            { a: "Mantener a tu pareja al borde de la cama, controlando su respiración", tagsA: ["dom", "respiracion", "edge_control"], b: "Sentir que te falta el aliento por la intensidad del ritmo", tagsB: ["sub", "respiracion"] },
+            { a: "Bañar y limpiar a tu sumiso/a después de una sesión intensa (Aftercare)", tagsA: ["dom", "suave", "sensorial", "fluidos"], b: "Ser bañado/a con esponja tiernamente por tu dominante", tagsB: ["sub", "suave", "sensorial", "fluidos"] },
+            { a: "Imponer 'castidad de palabras' (solo responder Sí/No Amo)", tagsA: ["dom", "psicologico"], b: "No tener voz, solo poder asentir o negar", tagsB: ["sub", "psicologico"] },
+            { a: "Escribir insultos en el cuerpo del otro con un marcador", tagsA: ["dom", "psicologico", "exhibicionismo", "humillacion"], b: "Ser usado como lienzo para palabras degradantes", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Decidir la dieta estricta de tu sumiso por una semana", tagsA: ["dom", "psicologico"], b: "Comer únicamente lo que tu dominante te permite", tagsB: ["sub", "psicologico"] },
+            { a: "Usar pinzas en los pezones y unirlas con una cadena ligera", tagsA: ["dolor", "bondage"], b: "Soportar pesas colgando de zonas erógenas", tagsB: ["dolor", "impacto"] },
+            { a: "Tomar fotos del proceso de sumisión paso a paso", tagsA: ["dom", "exhibicionismo", "psicologico"], b: "Posar obligado/a para fotos que muestran tu vulnerabilidad", tagsB: ["sub", "exhibicionismo", "psicologico"] },
+            { a: "Aplicar hielo seguido inmediatamente por cera caliente", tagsA: ["sensorial", "dolor", "temperatura"], b: "Vendar los ojos y alternar cosquillas con pellizcos", tagsB: ["sensorial", "impacto"] },
+            { a: "Usar un dilatador o plug anal y obligar a mantenerlo durante horas", tagsA: ["dom", "sensorial", "edge_control", "anal_play"], b: "Ir al trabajo o salir a cenar con un plug insertado", tagsB: ["sub", "sensorial", "exhibicionismo", "anal_play"] },
+            { a: "Probar juegos con agujas superficiales (Play piercing)", tagsA: ["dolor", "salvaje", "medical"], b: "Realizar cortes superficiales (Blood play seguro)", tagsB: ["dolor", "salvaje", "fluidos", "medical"] },
+            { a: "Amarrar a una silla y hacer un baile de striptease inalcanzable", tagsA: ["dom", "edge_control", "voyeurismo"], b: "Estar atado viendo cómo se desnuda sin poder tocar", tagsB: ["sub", "edge_control", "bondage"] },
+            { a: "Fumar un cigarro y usar a la pareja como cenicero humano (sin quemar)", tagsA: ["dom", "psicologico", "humillacion"], b: "Abrir la boca para recibir la ceniza fría", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Obligar a usar ropa interior usada del dominante", tagsA: ["dom", "sensorial", "psicologico", "fluidos"], b: "Tener que oler y adorar las prendas sudadas de tu pareja", tagsB: ["sub", "sensorial", "psicologico", "fluidos"] },
+            { a: "Imponer un límite de tiempo estricto para llegar al clímax", tagsA: ["dom", "edge_control"], b: "Correr contra reloj intentando tener un orgasmo rápido", tagsB: ["sub", "edge_control"] },
+            { a: "Azotar frente a un espejo para que tu pareja vea sus propias marcas", tagsA: ["dom", "impacto", "exhibicionismo"], b: "Ver tu propio rostro de dolor en el reflejo mientras te castigan", tagsB: ["sub", "impacto", "voyeurismo"] },
+            { a: "Arrastrar a tu pareja por el cabello hacia la cama", tagsA: ["dom", "salvaje"], b: "Ser tirado/a del cabello sin previo aviso", tagsB: ["sub", "salvaje"] },
+            { a: "Usar un consolador o strap-on para invertir los roles", tagsA: ["dom", "psicologico", "salvaje", "anal_play"], b: "Recibir penetración con un strap-on (Pegging)", tagsB: ["sub", "psicologico", "salvaje", "anal_play"] },
+            { a: "Hacer que tu sumiso/a pida perdón por existir", tagsA: ["dom", "psicologico", "humillacion"], b: "Sentir gratitud extrema porque te dejen estar a sus pies", tagsB: ["sub", "psicologico", "humillacion"] },
+            { a: "Uso de cuerdas de suspensión (Shibari aéreo)", tagsA: ["bondage", "sensorial", "dolor"], b: "Sentir cómo tus pies dejan el suelo estando atado", tagsB: ["sub", "bondage", "sensorial"] },
+            { a: "Rasurar los genitales de tu pareja sin su ayuda", tagsA: ["dom", "sensorial", "psicologico"], b: "Ser rasurado/a con una navaja, requiriendo inmovilidad total", tagsB: ["sub", "sensorial", "psicologico"] },
+            { a: "Escupir en la boca de tu pareja", tagsA: ["dom", "salvaje", "humillacion", "fluidos"], b: "Abrir la boca para recibir saliva ajena", tagsB: ["sub", "salvaje", "humillacion", "fluidos"] },
+            { a: "Obligar a tu pareja a masturbarse frente a ti mientras la criticas", tagsA: ["dom", "voyeurismo", "psicologico", "humillacion"], b: "Tocarte bajo presión sabiendo que te están juzgando", tagsB: ["sub", "exhibicionismo", "psicologico", "humillacion"] },
+            { a: "Hacer que laman el piso o limpien con la lengua", tagsA: ["dom", "psicologico", "humillacion", "petplay"], b: "Degradarse limpiando algo del piso con la boca", tagsB: ["sub", "psicologico", "humillacion", "petplay"] },
+            { a: "Grabar marcas de morder en la piel de tu pareja (Claiming)", tagsA: ["dom", "salvaje", "dolor"], b: "Llevar con orgullo los moretones y marcas de tu pareja", tagsB: ["sub", "salvaje", "exhibicionismo"] },
+            { a: "Orinar sobre tu pareja (Golden Shower)", tagsA: ["dom", "salvaje", "humillacion", "fluidos"], b: "Ser marcado/a con fluidos como señal de propiedad", tagsB: ["sub", "salvaje", "humillacion", "fluidos"] },
+            { a: "Juego de electro-estimulación directamente en los genitales", tagsA: ["impacto", "sensorial", "dolor", "medical"], b: "Soportar corriente eléctrica creciente en zonas íntimas", tagsB: ["impacto", "sensorial", "dolor", "medical"] },
+            { a: "Estar presente en la misma habitación mientras tu pareja liga con otro/a", tagsA: ["voyeurismo", "psicologico", "humillacion"], b: "Seducir a un extraño/a mientras tu pareja mira atada en una silla", tagsB: ["exhibicionismo", "dom"] },
+            { a: "Tapar la nariz de tu pareja durante el sexo oral (Face fucking)", tagsA: ["dom", "salvaje", "respiracion"], b: "Ahogarte ligeramente intentando tragar", tagsB: ["sub", "salvaje", "respiracion", "fluidos"] },
+            { a: "Dejar a tu pareja atada y sola en una habitación a oscuras por 1 hora", tagsA: ["dom", "bondage", "psicologico"], b: "Esperar atado/a en la oscuridad, sin saber cuándo regresarán", tagsB: ["sub", "bondage", "psicologico"] },
+            { a: "Usar esposas para tobillos y muñecas unidas a un arnés de cuello", tagsA: ["dom", "bondage", "petplay"], b: "Caminar encorvado/a debido a ataduras complejas", tagsB: ["sub", "bondage", "petplay"] },
+            { a: "Usar cera de vela negra para crear un patrón en la espalda", tagsA: ["sensorial", "dolor", "suave", "temperatura"], b: "Sentir las gotas arder y luego endurecerse en tu piel", tagsB: ["sensorial", "dolor", "suave", "temperatura"] },
+            { a: "Controlar la respiración: 'Exhala... ahora no respires'", tagsA: ["dom", "respiracion", "psicologico"], b: "Contener la respiración, desesperado/a por la señal", tagsB: ["sub", "respiracion", "psicologico"] },
+            { a: "Envolver en film plástico o látex (Vacbed / Momificación)", tagsA: ["dom", "bondage", "sensorial", "claustrofilia"], b: "Sentir la restricción absoluta del látex o plástico sin moverse", tagsB: ["sub", "bondage", "sensorial", "claustrofilia"] },
+            { a: "Bofetadas con guantes de cuero pesados", tagsA: ["dom", "impacto", "dolor"], b: "Sentir el cuero impactar contra tu mejilla", tagsB: ["sub", "impacto", "dolor"] },
+            { a: "Dejar a tu pareja con un estimulador encendido e irte a trabajar", tagsA: ["dom", "edge_control", "exhibicionismo"], b: "Estar en casa excitado/a todo el día, sin permiso para apagarlo", tagsB: ["sub", "edge_control", "sensorial"] },
+            { a: "Pellizcar los muslos internos durante el orgasmo", tagsA: ["dom", "salvaje", "dolor"], b: "Que el dolor agudo multiplique la intensidad de tu clímax", tagsB: ["sub", "salvaje", "dolor"] },
+            { a: "Usar un collar de electroshock con control remoto", tagsA: ["dom", "impacto", "psicologico", "petplay"], b: "Llevar un collar eléctrico sabiendo que un mal movimiento causa un choque", tagsB: ["sub", "impacto", "psicologico", "petplay"] },
+            { a: "Hacer que tu sumiso/a ruegue por usar el baño", tagsA: ["dom", "psicologico", "edge_control", "humillacion"], b: "Tener el control de esfínteres a merced de tu dominante", tagsB: ["sub", "psicologico", "edge_control", "humillacion"] },
+            { a: "Interrogar a tu pareja y darle un latigazo por cada respuesta incorrecta", tagsA: ["dom", "impacto", "roleplay"], b: "Intentar responder preguntas bajo estrés físico y miedo", tagsB: ["sub", "impacto", "roleplay"] },
+            { a: "Pedirle a tu pareja que te exponga ante la cámara en una videollamada", tagsA: ["exhibicionismo", "sub"], b: "Grabar y transmitir a tu sumiso/a sin que vea quién observa", tagsB: ["voyeurismo", "dom"] },
+            { a: "Dar masajes firmes en puntos de presión dolorosos", tagsA: ["dom", "sensorial", "suave", "medical"], b: "Soportar la presión intensa que mezcla dolor con alivio", tagsB: ["sub", "sensorial", "suave", "medical"] },
+            { a: "Tapar los ojos, vendar manos y masturbar a tu pareja lentamente", tagsA: ["dom", "sensorial", "edge_control"], b: "No ver, no moverse, solo sentir placer constante", tagsB: ["sub", "sensorial", "edge_control"] },
+            { a: "Castigar una desobediencia ordenando dormir en el suelo", tagsA: ["dom", "psicologico", "humillacion", "petplay"], b: "Dormir en el suelo frío como recordatorio de tu lugar", tagsB: ["sub", "psicologico", "humillacion", "petplay"] }
+        ];
+
+        let activeQuestions = [];
+
+        function startGame() {
+            profile.healthStatus = document.getElementById('sel-salud').value;
+            profile.workHours = parseInt(document.getElementById('inp-trabajo').value) || 0;
+            profile.sitHours = parseInt(document.getElementById('inp-sentado').value) || 0;
+            profile.stressLevel = document.getElementById('sel-estres').value;
+            profile.exerciseLevel = document.getElementById('sel-ejercicio').value;
+            profile.taboos = document.getElementById('inp-tabus').value || "Ninguno mencionado";
+            profile.interests = document.getElementById('inp-intereses').value || "Exploración abierta";
+
+            if (!profile.gameLength || !profile.healthStatus || !profile.stressLevel || !profile.exerciseLevel) {
+                alert("Por favor, selecciona la longitud del juego y completa los campos obligatorios.");
+                return;
+            }
+
+            // Seleccionar y barajar SIN REPETIR
+            let shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+            
+            // Seguridad: Si eligen 100 y solo hay 95, el juego toma las 95 sin romperse.
+            let maxQuestions = Math.min(profile.gameLength, shuffled.length);
+            activeQuestions = shuffled.slice(0, maxQuestions);
+            
+            // Actualizamos la longitud del juego a la real por si acaso (para cálculos de porcentaje)
+            profile.gameLength = maxQuestions; 
+
+            document.getElementById('screen-profile').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= activeQuestions.length || currentQuestion >= profile.gameLength) {
+                showResults();
+                return;
+            }
+
+            const q = activeQuestions[currentQuestion];
+            let progress = (currentQuestion / profile.gameLength);
+            
+            document.getElementById('question-counter').innerText = `Pregunta ${currentQuestion + 1} de ${profile.gameLength}`;
+            document.getElementById('progress-bar').style.width = `${(progress) * 100}%`;
+            
+            let badge = document.getElementById('level-badge');
+            let gameScreen = document.getElementById('screen-game');
+            if(progress < 0.33) {
+                badge.innerText = "NIVEL 1: CURIOSIDAD";
+                badge.className = "text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-slate-900 text-blue-400 border border-blue-500/50";
+                gameScreen.style.backgroundColor = "rgba(30, 41, 59, 0)"; 
+            } else if(progress < 0.66) {
+                badge.innerText = "NIVEL 2: FUEGO";
+                badge.className = "text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-slate-900 text-orange-400 border border-orange-500/50";
+                gameScreen.style.backgroundColor = "rgba(69, 26, 26, 0.2)"; 
+            } else {
+                badge.innerText = "NIVEL 3: INFIERNO";
+                badge.className = "text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-red-900 text-red-300 border border-red-500/50 pulse-click";
+                gameScreen.style.backgroundColor = "rgba(127, 29, 29, 0.3)"; 
+            }
+
+            document.getElementById('opt-a').innerText = q.a;
+            document.getElementById('opt-b').innerText = q.b;
+        }
+
+        function answerQuestion(choice, btnElement) {
+            btnElement.classList.add('pulse-click');
+            setTimeout(() => btnElement.classList.remove('pulse-click'), 400);
+
+            const q = activeQuestions[currentQuestion];
+            
+            // Sumar al máximo posible para calcular el porcentaje de afinidad real al final
+            if(q.tagsA) q.tagsA.forEach(tag => { if(maxAnalysis[tag] !== undefined) maxAnalysis[tag] += 1; });
+            if(q.tagsB) q.tagsB.forEach(tag => { if(maxAnalysis[tag] !== undefined) maxAnalysis[tag] += 1; });
+
+            if (choice === 'A' || choice === 'Ambas') {
+                if(q.tagsA) q.tagsA.forEach(tag => { if(analysis[tag] !== undefined) analysis[tag] += 1; });
+            }
+            if (choice === 'B' || choice === 'Ambas') {
+                if(q.tagsB) q.tagsB.forEach(tag => { if(analysis[tag] !== undefined) analysis[tag] += 1; });
+            }
+            // "Ninguna" ignora las sumas y avanza
+            
+            currentQuestion++;
+            
+            let tipFrequency = profile.gameLength <= 20 ? 5 : 10;
+            if (currentQuestion % tipFrequency === 0 && currentQuestion < profile.gameLength) {
+                setTimeout(() => {
+                    document.getElementById('screen-game').classList.add('hidden');
+                    document.getElementById('screen-tip').classList.remove('hidden');
+                    document.getElementById('tip-text').innerHTML = getUniqueDynamicTip();
+                }, 400);
+            } else {
+                setTimeout(showQuestion, 400);
+            }
+        }
+
+        function nextQuestion() {
+            document.getElementById('screen-tip').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function getUniqueDynamicTip() {
+            let tipPool = [
+                "El estrés elevado activa el sistema simpático, inhibiendo la excitación. <br><br>💡 Tómate 15 min para hacer transición usando respiración diafragmática.",
+                "Al estar sentado tantas horas, el flujo a la pelvis cae en picada. <br><br>💡 Caminar o estirar la cadera mejora el óxido nítrico (esencial para lubricación y erecciones).",
+                "El azúcar refinado daña el endotelio vascular. <br><br>💡 La resistencia a la insulina es el asesino silencioso del deseo sexual en todos los géneros.",
+                "La L-Citrulina (sandía) y la arginina (pistachos) son precursores de óxido nítrico. <br><br>💡 Son la 'viagra' natural, pero necesitan consistencia diaria.",
+                "Un déficit de Zinc colapsa la testosterona. <br><br>💡 Ostras, semillas de calabaza o suplementos son clave para recuperar el instinto.",
+                "Maca Peruana: El superalimento de los Andes. <br><br>💡 1.5g a 3g diarios mejoran el deseo, contrarrestando la apatía de los antidepresivos.",
+                "Cacao puro (80%+). <br><br>💡 30g al día aportan flavonoides que destapan literalmente tus arterias pélvicas.",
+                "<strong>RACK vs SSC:</strong> El bdsm moderno usa RACK (Risk-Aware Consensual Kink). <br><br>💡 Acepta que siempre hay riesgos, pero consensúalos y prepárate.",
+                "El <em>Aftercare</em> no es negociable. <br><br>💡 Después de una sesión intensa el cuerpo sufre un choque hormonal (Drop). Mantas, agua, azúcar y abrazos salvan vidas.",
+                "El cerebro es el órgano sexual más grande. <br><br>💡 En dinámicas de poder, a veces un 'Buen chico/chica' produce más excitación que cualquier impacto.",
+                "El castigo debe ser pactado y teatral. <br><br>💡 Si castigas por un error real desde la rabia, es abuso. El BDSM se juega desde el amor y la ficción.",
+                "¿Has probado el <em>Edging</em> en solitario? <br><br>💡 Llevarte al borde del orgasmo y detenerte 5 veces entrena tus nervios para explosiones cataclísmicas.",
+                "El placer anal no tiene género. <br><br>💡 Relajar el esfínter estimula nervios del orgasmo de cuerpo completo. Usa siempre mucho lubricante.",
+                "Auto-bondage. <br><br>💡 Atar tus propias muñecas a los muslos (dejando vía de escape) cambia completamente la vulnerabilidad de la masturbación.",
+                "Estimulación mental cruzada. <br><br>💡 Mastúrbate leyendo literatura erótica en vez de video porno. La imaginación recluta más áreas del cerebro."
+            ];
+
+            if (analysis.dom > analysis.sub) tipPool.push("Como dominante, tu mejor herramienta es el silencio y la expectación. Hazlos esperar.");
+            if (analysis.sub > analysis.dom) tipPool.push("El 'Subspace' es un trance químico causado por endorfinas tras el dolor o sumisión. Respira, déjate flotar.");
+            if (analysis.respiracion > 0) tipPool.push("⚠️ Breath play (Asfixia erótica): NUNCA presiones la tráquea. Se presiona los laterales (carótidas) y por pocos segundos.");
+            if (analysis.anal_play > 0) tipPool.push("El juego anal requiere paciencia, dilatadores progresivos y comunicación constante. No te saltes pasos.");
+
+            let availableTips = tipPool.filter(tip => !usedTips.has(tip));
+            if (availableTips.length === 0) { usedTips.clear(); availableTips = tipPool; }
+            let chosenTip = availableTips[Math.floor(Math.random() * availableTips.length)];
+            usedTips.add(chosenTip);
+
+            return chosenTip;
+        }
+
+        function showResults() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-tip').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+
+            document.getElementById('res-total-q').innerText = currentQuestion;
+            document.getElementById('res-tabus').innerText = profile.taboos;
+            document.getElementById('res-intereses').innerText = profile.interests;
+
+            let totalPower = analysis.dom + analysis.sub;
+            let domPct = totalPower === 0 ? 50 : Math.round((analysis.dom / totalPower) * 100);
+            let subPct = totalPower === 0 ? 50 : Math.round((analysis.sub / totalPower) * 100);
+            
+            document.getElementById('res-dom-pct').innerText = `${domPct}%`;
+            document.getElementById('bar-dom').style.width = `${domPct}%`;
+            document.getElementById('res-sub-pct').innerText = `${subPct}%`;
+            document.getElementById('bar-sub').style.width = `${subPct}%`;
+
+            // Escala de recompensas: Mínimo Top 10 para todos, Top 15 para inmersión completa
+            let numKinks = profile.gameLength >= 70 ? 15 : 10;
+            let kinkKeys = Object.keys(analysis).filter(k => k !== 'dom' && k !== 'sub');
+            
+            // Ordenar por puntuación bruta
+            let sortedKinks = kinkKeys.sort((a,b) => analysis[b] - analysis[a]);
+            let topKinks = sortedKinks.slice(0, numKinks);
+
+            let profileDesc = `Según el rastro de tus instintos, tienes un perfil de <strong>${domPct > 60 ? 'Dominancia Fuerte' : (subPct > 60 ? 'Sumisión Devota' : 'Switch Dinámico')}</strong>. `;
+            if(domPct > 60) profileDesc += "Las respuestas delatan un claro instinto para tomar las riendas, imponer tu ritmo, cazar y disfrutar del control absoluto del escenario.";
+            else if(subPct > 60) profileDesc += "Encuentras tu máxima liberación al entregar la carga mental, dejarte caer en el trance del subspace y permitir que decidan por ti.";
+            else profileDesc += "Eres un camaleón erótico. Disfrutas tanto de tener el poder como de entregarlo, haciendo que tus dinámicas sean impredecibles.";
+
+            document.getElementById('res-profile-summary').innerHTML = profileDesc;
+
+            let fList = "";
+            let kinkDescriptions = {
+                sensorial: "💡 <strong>Privación Sensorial:</strong> Te excita anular sentidos (vendas, tapones) o jugar con texturas.",
+                impacto: "💥 <strong>Juego de Impacto:</strong> Adoras el dolor rítmico, los azotes, fustas y marcas en la piel.",
+                psicologico: "🧠 <strong>Sadomasoquismo Psicológico:</strong> Juegos mentales, órdenes, contratos y obediencia estricta.",
+                exhibicionismo: "📸 <strong>Exhibicionismo:</strong> El riesgo a ser descubierto, grabarse o sexo en lugares arriesgados.",
+                voyeurismo: "👁️ <strong>Voyeurismo/Cuckold:</strong> Observar a otros o a tu pareja desde las sombras.",
+                bondage: "🪢 <strong>Bondage/Ataduras:</strong> La restricción física mediante cuerdas, esposas o cintas.",
+                dolor: "🩸 <strong>Dolor Pesado/Sadismo:</strong> Tolerancia a sensaciones agudas, agujas, peso en zonas erógenas.",
+                respiracion: "🫁 <strong>Breath Play:</strong> El riesgo de la asfixia erótica y el control de la respiración.",
+                edge_control: "⏱️ <strong>Control del Orgasmo:</strong> Negar, retrasar o arruinar el clímax.",
+                suave: "🕯️ <strong>Sensualidad Lenta (Tantra):</strong> Buscas conexión espiritual y romanticismo profundo.",
+                salvaje: "🐺 <strong>Instinto Salvaje:</strong> Sexo rudo, sucio, forcejeos y tirones de pelo.",
+                roleplay: "🎭 <strong>Juegos de Rol:</strong> Adoptar personajes ficticios para vivir fantasías sin culpa.",
+                humillacion: "🙇 <strong>Humillación/Degradación:</strong> Placer al quebrar el ego, insultos eróticos o adoración forzada.",
+                anal_play: "🍑 <strong>Exploración Anal:</strong> Enfoque profundo en la estimulación y tabúes del juego anal (plugs, dilatadores).",
+                fluidos: "💦 <strong>Wet & Messy (Fluidos):</strong> Intercambio o marca con fluidos corporales, saliva, orina, etc.",
+                petplay: "🐾 <strong>Petplay:</strong> Adoptar o dominar a alguien en el rol de una mascota usando correas y actitud animal.",
+                temperatura: "🧊🔥 <strong>Temperature Play:</strong> Contrastes extremos con cera caliente, hielos, metal frío.",
+                medical: "⚕️ <strong>Medical Play:</strong> Escenarios clínicos, instrumentos médicos, estetoscopios o sondas."
+            };
+
+            document.querySelector('#res-filias').parentElement.querySelector('h4').innerText = `Tus Top ${numKinks} Parafilias / Intereses:`;
+
+            topKinks.forEach(k => {
+                if(analysis[k] > 0) {
+                    // Calcular el porcentaje exacto de afinidad
+                    let pct = maxAnalysis[k] > 0 ? Math.round((analysis[k] / maxAnalysis[k]) * 100) : 0;
+                    
+                    fList += `<li class="bg-slate-700/50 p-3 rounded border-l-4 border-pink-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm">${kinkDescriptions[k] || k}</span>
+                        <span class="bg-gradient-to-r from-pink-600 to-purple-600 text-white text-xs font-black px-3 py-1 rounded-full whitespace-nowrap shadow-md shadow-pink-500/20">${pct}% Afinidad</span>
+                    </li>`;
+                }
+            });
+            if(fList === "") fList = "<li class='text-slate-400'>Tu perfil fue tan neutral que no destacó una parafilia extrema. ¡Atrévete a explorar más!</li>";
+            document.getElementById('res-filias').innerHTML = fList;
+
+            let bdsmPareja = "";
+            let bdsmSolo = "";
+
+            if (domPct > 55) bdsmPareja += "<li><strong>La Noche del Cronómetro:</strong> Dicta que tu pareja tiene prohibido correrse hasta que una alarma de 45 mins suene.</li>";
+            if (subPct > 55) bdsmPareja += "<li><strong>Contrato de 24h:</strong> Ofrécete a ser el sirviente/a absoluto por un día, pidiendo permiso hasta para beber agua.</li>";
+            if (topKinks.includes('bondage')) bdsmPareja += "<li><strong>Momificación parcial:</strong> Usen cinta no pegajosa o film para inmovilizar piernas y torso completamente.</li>";
+            if (topKinks.includes('sensorial') || topKinks.includes('temperatura')) bdsmPareja += "<li><strong>Cata Térmica a ciegas:</strong> Venda sus ojos y alterna cera caliente de masaje con cubos de acero frío en su espalda.</li>";
+            if (topKinks.includes('impacto')) bdsmPareja += "<li><strong>Escalera de Azotes:</strong> Comienza con la mano, luego una paleta de madera, y finalmente una fusta.</li>";
+            if (topKinks.includes('exhibicionismo')) bdsmPareja += "<li><strong>Control a distancia:</strong> Salgan a cenar mientras uno lleva un vibrador inalámbrico y el otro tiene la app.</li>";
+            if (topKinks.includes('humillacion') || topKinks.includes('psicologico')) bdsmPareja += "<li><strong>Interrogatorio Degradante:</strong> Haz preguntas personales. Castiga evasivas con insultos pactados y azotes.</li>";
+            if (topKinks.includes('edge_control')) bdsmPareja += "<li><strong>Ruined Orgasm:</strong> Llevar al límite y soltar la estimulación en el milisegundo antes del clímax para frustrarlo.</li>";
+            if (topKinks.includes('salvaje')) bdsmPareja += "<li><strong>Wrestling Erótico:</strong> Una pelea física donde el que inmoviliza al otro decide la posición sexual.</li>";
+            if (topKinks.includes('anal_play')) bdsmPareja += "<li><strong>Entrenamiento Progresivo:</strong> Una sesión dedicada 100% al uso de tapones anales cada vez mayores, sin sexo vaginal/frontal.</li>";
+            if (topKinks.includes('petplay')) bdsmPareja += "<li><strong>Entrenamiento de Obediencia:</strong> Tu pareja no puede hablar, solo ladrar/maullar, y debe comer snacks de tu mano.</li>";
+            
+            bdsmSolo += "<li><strong>Edging Terapéutico:</strong> Mastúrbate hasta el 90% del orgasmo, suelta todo y respira profundo 1 minuto. Repite 3 veces antes de terminar. Multiplica la contracción pélvica.</li>";
+            if (topKinks.includes('exhibicionismo')) bdsmSolo += "<li><strong>Grabación Narcisista:</strong> Graba un video tocándote, enfocado en tus reacciones faciales. (Luego puedes borrarlo).</li>";
+            if (subPct > 50 || topKinks.includes('psicologico')) bdsmSolo += "<li><strong>Audio Erotismo Dirigido:</strong> Usa plataformas para escuchar audios de amos/amas dándote órdenes de masturbación.</li>";
+            if (topKinks.includes('sensorial') || topKinks.includes('bondage')) bdsmSolo += "<li><strong>Masturbación Restringida:</strong> Venda en los ojos y ata una mano a la cabecera. Tócate en absoluta oscuridad.</li>";
+            if (topKinks.includes('dolor')) bdsmSolo += "<li><strong>Contraste Térmico Solitario:</strong> Alternar cera caliente de masaje y un hielo en zonas erógenas antes de iniciar la estimulación.</li>";
+
+            document.getElementById('plan-bdsm-pareja').innerHTML = bdsmPareja || "<li>Comuniquen sus límites claramente y empiecen con caricias suaves.</li>";
+            document.getElementById('plan-bdsm-solo').innerHTML = bdsmSolo;
+
+            let lifeDesc = "";
+            if(profile.stressLevel === 'Alto' || profile.workHours > 9) {
+                lifeDesc = "<span class='text-red-400 font-bold'>⚠️ Alerta Roja de Cortisol:</span> Trabajas y te estresas demasiado. El cortisol bloquea la testosterona y la lubricación.";
+            } else {
+                lifeDesc = "<span class='text-green-400 font-bold'>✅ Equilibrio Nervioso:</span> Tu manejo del estrés te da una ventaja brutal para entrar en 'modo juego'.";
+            }
+            document.getElementById('res-lifestyle-impact').innerHTML = lifeDesc;
+
+            let habList = `<li><strong>Transición Consciente:</strong> Al llegar del trabajo, medita 10 min antes del sexo. Apaga el sistema de alerta.</li>`;
+            habList += `<li><strong>Bombeo Pélvico (Kegel/Ciervo):</strong> Contrae el piso pélvico 10 veces al día. Da orgasmos un 40% más fuertes y previene disfunción.</li>`;
+            document.getElementById('plan-habits').innerHTML = habList;
+
+            let nutList = `
+                <li><strong>Cacao Puro (80%+):</strong> 30g diarios. Superdilatador vascular.</li>
+                <li><strong>Maca Peruana:</strong> 1.5 a 3g diarios es dinamita pura para revivir la libido.</li>
+                <li><strong>L-Citrulina y Zinc:</strong> Precursores de óxido nítrico y testosterona (Sandía, Ostras, Semillas de calabaza).</li>
+                <li><strong>Adiós azúcar refinado:</strong> Salva tus vasos sanguíneos genitales previniendo resistencia a la insulina.</li>
+            `;
+            document.getElementById('plan-nutrition').innerHTML = nutList;
+
+            // RITUALES: Visibles y aumentados para todos
+            document.getElementById('seccion-rituales').classList.remove('hidden');
+            let ritualesPool = [
+                "<strong>El Escáner Corporal (Mapeo Erótico):</strong> Túmbate desnudo. Tu pareja debe tocar cada centímetro de tu cuerpo con una pluma o sus dedos (prohibido tocar genitales) mientras tú puntúas el placer del 1 al 10 en voz alta. Ayuda a descubrir nuevos mapas eróticos.",
+                "<strong>Respiración Tántrica Sincronizada:</strong> Siéntense frente a frente, frentes tocándose o pechos unidos. Inhala cuando tu pareja exhala. Sostengan esto por 5 minutos sin hablar. Oxigena el cerebro y une los chakras del corazón.",
+                "<strong>Diario de Gratitud Erótica:</strong> Después del sexo (Aftercare), tómense 2 minutos para decirse mutuamente qué fue lo que más disfrutaron del otro. Cimenta la confianza y eleva la autoestima sexual.",
+                "<strong>Mirada del Alma (Tratak):</strong> 10 minutos de contacto visual ininterrumpido a corta distancia. Si ríen o lloran, déjenlo fluir, pero no rompan la mirada. Es un truco psicológico brutal para lograr intimidad instantánea.",
+                "<strong>Masaje de los 5 Sentidos:</strong> Venda los ojos a tu pareja y ofrécele algo para saborear, algo para oler, música o susurros, distintas texturas en la piel y, finalmente, un beso suave. Estimula el cerebro antes que el cuerpo.",
+                "<strong>Beso de Energía (Tensión pura):</strong> Acerquen sus rostros hasta que sus labios estén a 1 milímetro de distancia. Sientan el calor y la respiración del otro pero NO se toquen. Mantengan la tensión 3 minutos antes del primer beso real.",
+                "<strong>El Espacio Seguro (Hora de la Verdad):</strong> Pacten 15 minutos donde ambos confesarán una fantasía profunda. La regla inquebrantable de este espacio: Cero juicios, prohibido ofenderse, solo escuchar y agradecer la confianza.",
+                "<strong>Privación Visual Guiada:</strong> Una persona tiene los ojos vendados durante una hora entera en casa, haciendo cosas cotidianas. La otra debe guiarla, alimentarla y sentarla, creando un vínculo de rendición absoluta y confianza."
+            ];
+            
+            let contenedorRituales = document.getElementById('seccion-rituales');
+            if (profile.gameLength <= 20) {
+                let rits = ritualesPool.slice(0, 4); // 4 rituales obligatorios muy potentes
+                contenedorRituales.innerHTML = `
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
+                        <span>✨</span> Rituales de Conexión y Tantra
+                    </h3>
+                    <p class="text-sm text-slate-400 mb-4 border-l-4 border-yellow-500 pl-3">Prácticas esenciales de conexión psicológica y emocional para fortalecer tu vínculo.</p>
+                    <ul class="list-disc list-inside space-y-4 text-slate-300 text-sm leading-relaxed">${rits.map(r => `<li class="pl-2">${r}</li>`).join("")}</ul>
+                `;
+            } else {
+                contenedorRituales.innerHTML = `
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
+                        <span>✨</span> Rituales de Conexión y Tantra Profundo
+                    </h3>
+                    <p class="text-sm text-slate-400 mb-4 border-l-4 border-yellow-500 pl-3">Repertorio extenso desbloqueado para una inmersión emocional, espiritual y psicológica total.</p>
+                    <ul class="list-disc list-inside space-y-4 text-slate-300 text-sm leading-relaxed">
+                        ${ritualesPool.map(r => `<li class="pl-2">${r}</li>`).join("")}
+                    </ul>
+                `;
+            }
+
+            // ARSENAL, JUGUETES Y ENTRETENIMIENTO (Nivel Máximo)
+            if (profile.gameLength >= 70) {
+                document.getElementById('seccion-juguetes').classList.remove('hidden');
+                let juguetesHTML = "";
+                let toyRecommendations = {
+                    impacto: { n: "Impacto y Spanking", t: "Flogger de cuero suave, Paleta de silicona", m: "Libro: 'The Loving Dominant' / Peli: 'Secretary' (2002)" },
+                    sensorial: { n: "Juego Sensorial", t: "Wartenberg Wheel, Antifaces de seda, Plumas", m: "Libro: 'Urban Tantra' (B. Carrellas) / Peli: 'Nueve semanas y media'" },
+                    bondage: { n: "Bondage y Restricción", t: "Cuerdas de Shibari (algodón), Esposas forradas de peluche", m: "Libro: 'Shibari You Can Use' / Docu: 'Kinbaku'" },
+                    edge_control: { n: "Control del Orgasmo", t: "Vibrador con control por App (Lovense), Jaula de Castidad", m: "Libro: 'The Ultimate Guide to Prostate Pleasure'" },
+                    psicologico: { n: "Juego Mental", t: "Collar de sumisión simbólico, Contratos impresos", m: "Libro: 'Historia de O' / Serie: 'Billions' (Poder)" },
+                    salvaje: { n: "Instinto Salvaje", t: "Mordazas (Gags) de silicona, Arnés de cuero", m: "Peli: 'Crash' (1996) / Libro: 'El amante de Lady Chatterley'" },
+                    voyeurismo: { n: "Voyeurismo", t: "Cámara trípode, Máscaras venecianas", m: "Peli: 'Eyes Wide Shut' (1999) / Libro: 'El delta de Venus'" },
+                    suave: { n: "Tantra y Romántico", t: "Velas de masaje (cera corporal), Aceites esenciales puros", m: "Libro: 'El Arte de Amar' / Peli: 'Call Me By Your Name'" },
+                    humillacion: { n: "Humillación", t: "Lencería rasgada, Accesorios de limpieza para sumisos", m: "Peli: 'El portero de noche' / Libro: 'La Venus de las pieles'" },
+                    anal_play: { n: "Exploración Anal", t: "Set de plugs anales de silicona, Lubricante espeso anal", m: "Libro: 'Ultimate Guide to Anal Sex for Women' (T. Taormino)" },
+                    roleplay: { n: "Juegos de Rol", t: "Disfraces premium (Médico, Policía, Uniformes corporativos)", m: "Serie: 'Masters of Sex' / Libro: 'Las edades de Lulú'" },
+                    temperatura: { n: "Temperature Play", t: "Velas BDSM (que no queman), Cubos de acero para enfriar", m: "Libro: 'Sensuous Magic' (Pat Califia)" },
+                    medical: { n: "Medical Play", t: "Estetoscopio real, Guantes de nitrilo, Espéculos", m: "Peli: 'Dead Ringers' (1988) / Serie: 'Ratched'" },
+                    fluidos: { n: "Wet & Messy", t: "Sábanas impermeables de PVC, Protectores de cama oscuros", m: "Comunidad: Buscar foros de WAM (Wet And Messy)" },
+                    petplay: { n: "Petplay", t: "Orejas de cosplay, Colas tipo plug, Cuencos de piso", m: "Docu: 'Secret Life of Pups' / Libro: 'The Pet Play Primer'" },
+                    dolor: { n: "Dolor Severo", t: "Agujas estériles, Pinzas de cocodrilo ajustables", m: "Libro: 'Screw the Roses, Send Me the Thorns'" },
+                    exhibicionismo: { n: "Exhibicionismo", t: "Bolas chinas vibradoras por control remoto para uso público", m: "Peli: 'Y tu mamá también' (Tensión e impulsos)" }
+                };
+
+                topKinks.forEach(k => {
+                    if(toyRecommendations[k]) {
+                        juguetesHTML += `
+                        <div class="bg-slate-700/60 p-4 rounded-lg border border-slate-600">
+                            <h4 class="font-bold text-emerald-300 text-lg mb-1">${toyRecommendations[k].n}</h4>
+                            <p class="text-sm text-slate-200 mb-2"><strong>Juguetes:</strong> ${toyRecommendations[k].t}</p>
+                            <p class="text-xs text-purple-300 italic"><strong>Media sugerida:</strong> ${toyRecommendations[k].m}</p>
+                        </div>`;
+                    }
+                });
+                
+                document.getElementById('plan-juguetes').innerHTML = juguetesHTML;
+            } else {
+                document.getElementById('seccion-juguetes').classList.add('hidden');
+            }
+        }
+
+        function downloadResults() {
+            let content = `=======================================\n`;
+            content += `🔥 TU PLAN ÍNTIMO MAESTRO 🔥\n`;
+            content += `=======================================\n\n`;
+            
+            content += `[ PERFIL BÁSICO ]\n`;
+            content += `Condición: ${profile.healthStatus}\n`;
+            content += `Intereses iniciales: ${profile.interests}\n`;
+            content += `Estrés: ${profile.stressLevel} | Límites marcados: ${profile.taboos}\n\n`;
+            
+            content += `[ RADIOGRAFÍA DE TU DESEO ]\n`;
+            content += `Tendencia Dominante: ${document.getElementById('res-dom-pct').innerText}\n`;
+            content += `Tendencia Sumisa: ${document.getElementById('res-sub-pct').innerText}\n`;
+            content += `Resumen: ${document.getElementById('res-profile-summary').innerText.replace(/<[^>]*>?/gm, '')}\n\n`;
+            
+            let numKinks = profile.gameLength >= 70 ? 15 : 10;
+            content += `[ TUS TOP PARAFILIAS Y PORCENTAJES DE AFINIDAD ]\n`;
+            let filiasItems = document.getElementById('res-filias').querySelectorAll('li');
+            filiasItems.forEach(item => { content += `- ${item.innerText.replace(/\n/g, ' - ')}\n`; });
+            content += `\n`;
+
+            content += `[ PRÁCTICAS BDSM EN PAREJA ]\n`;
+            let parejaItems = document.getElementById('plan-bdsm-pareja').querySelectorAll('li');
+            parejaItems.forEach(item => { content += `- ${item.innerText.replace(/<[^>]*>?/gm, '')}\n`; });
+            content += `\n`;
+
+            content += `[ PRÁCTICAS AUTOEXPLORACIÓN (SOLO PLAY) ]\n`;
+            let soloItems = document.getElementById('plan-bdsm-solo').querySelectorAll('li');
+            soloItems.forEach(item => { content += `- ${item.innerText.replace(/<[^>]*>?/gm, '')}\n`; });
+            content += `\n`;
+
+            content += `[ RITUALES DE CONEXIÓN Y TANTRA ]\n`;
+            let ritualItems = document.getElementById('seccion-rituales').querySelectorAll('li');
+            ritualItems.forEach(item => { content += `- ${item.innerText.replace(/<[^>]*>?/gm, '')}\n`; });
+            content += `\n`;
+
+            if (profile.gameLength >= 70) {
+                content += `[ ARSENAL BDSM, JUGUETES Y ENTRETENIMIENTO (NIVEL MÁXIMO) ]\n`;
+                let toyCards = document.getElementById('plan-juguetes').querySelectorAll('div');
+                toyCards.forEach(div => { 
+                    content += `- ${div.children[0].innerText}\n`;
+                    content += `  ${div.children[1].innerText}\n`;
+                    content += `  ${div.children[2].innerText}\n\n`;
+                });
+            }
+
+            content += `[ BIO-HACKING Y NUTRICIÓN ]\n`;
+            content += `Diagnóstico Estrés: ${document.getElementById('res-lifestyle-impact').innerText}\n\n`;
+            content += `Hábitos y Nutrición:\n`;
+            let habitItems = document.getElementById('plan-habits').querySelectorAll('li');
+            habitItems.forEach(item => { content += `- ${item.innerText.replace(/<[^>]*>?/gm, '')}\n`; });
+            let nutItems = document.getElementById('plan-nutrition').querySelectorAll('li');
+            nutItems.forEach(item => { content += `- ${item.innerText.replace(/<[^>]*>?/gm, '')}\n`; });
+            content += `\n`;
+            
+            content += `⚠️ AVISO IMPORTANTE: Toda la información sobre suplementación y cambios en dieta tiene fines educativos. DEBE ESTAR SUPERVISADO POR UN EXPERTO EN LA SALUD.\n`;
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Plan_Intimo_Personalizado.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+</html>
